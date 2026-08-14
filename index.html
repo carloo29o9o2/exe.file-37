@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CYBER_TERMINAL_v4.09.2</title>
+<style>
+    * { box-sizing: border-box; }
+    body, html {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background-color: #050505;
+        font-family: 'Consolas', 'Courier New', monospace;
+        color: #00ff66;
+        overflow: hidden;
+        user-select: none;
+    }
+
+    /* ფაზა 1: ჰაკერული ტერმინალი */
+    #setup-screen {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        background: radial-gradient(circle, #0a150d 0%, #020503 100%);
+    }
+
+    .terminal-box {
+        width: 90%;
+        max-width: 600px;
+        background: #0d1117;
+        border: 1px solid #1f6feb;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 0 30px rgba(31, 111, 235, 0.2);
+    }
+
+    .terminal-header {
+        color: #58a6ff;
+        font-size: 14px;
+        border-bottom: 1px solid #30363d;
+        padding-bottom: 10px;
+        margin-bottom: 15px;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .terminal-logs {
+        height: 160px;
+        overflow-y: auto;
+        font-size: 13px;
+        color: #8b949e;
+        line-height: 1.6;
+        margin-bottom: 15px;
+    }
+
+    .input-wrapper {
+        display: flex;
+        align-items: center;
+        background: #010409;
+        border: 1px solid #30363d;
+        border-radius: 6px;
+        padding: 5px 12px;
+    }
+
+    .input-wrapper span {
+        color: #58a6ff;
+        margin-right: 10px;
+        font-weight: bold;
+    }
+
+    input[type="text"] {
+        flex: 1;
+        background: transparent;
+        border: none;
+        color: #00ff66;
+        font-family: inherit;
+        font-size: 15px;
+        outline: none;
+        padding: 8px 0;
+    }
+
+    /* ფაზა 2: საშიში ეკრანი */
+    #chaos-screen {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: #000;
+        z-index: 99999;
+    }
+
+    .red-alert-bg {
+        animation: pulseRed 0.2s infinite;
+    }
+
+    @keyframes pulseRed {
+        0% { background-color: #1a0000; }
+        50% { background-color: #000000; }
+        100% { background-color: #330000; }
+    }
+
+    .top-banner {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        background: #ff0000;
+        color: white;
+        font-weight: bold;
+        text-align: center;
+        padding: 10px;
+        font-size: 18px;
+        letter-spacing: 2px;
+        box-shadow: 0 0 20px red;
+        z-index: 10000;
+    }
+
+    .alert-card {
+        position: absolute;
+        background: rgba(15, 0, 0, 0.95);
+        border: 2px solid #ff0000;
+        border-radius: 6px;
+        padding: 15px;
+        width: 320px;
+        color: #fff;
+        box-shadow: 0 0 30px rgba(255, 0, 0, 0.8);
+        animation: pop 0.1s ease-out;
+    }
+
+    .alert-card h3 {
+        margin: 0 0 10px 0;
+        color: #ff3333;
+        font-size: 14px;
+        border-bottom: 1px solid #ff0000;
+        padding-bottom: 5px;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .info-line {
+        font-size: 12px;
+        margin: 6px 0;
+        color: #ddd;
+    }
+
+    .highlight {
+        color: #ffcc00;
+        font-weight: bold;
+    }
+
+    .target-badge {
+        background: #ff0000;
+        color: #fff;
+        font-size: 18px;
+        font-weight: bold;
+        text-align: center;
+        padding: 6px;
+        margin-top: 10px;
+        border-radius: 4px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    @keyframes pop {
+        0% { transform: scale(0.6); opacity: 0; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+
+    .center-timer {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(0,0,0,0.9);
+        border: 3px solid #ff0000;
+        padding: 25px 40px;
+        text-align: center;
+        border-radius: 12px;
+        z-index: 9999;
+        pointer-events: none;
+        box-shadow: 0 0 50px red;
+    }
+</style>
+</head>
+<body>
+
+<!-- ფაზა 1 -->
+<div id="setup-screen">
+    <div class="terminal-box">
+        <div class="terminal-header">
+            <span>NETWORK SESSION: ACTIVE</span>
+            <span style="color:#00ff66;">● ENCRYPTED</span>
+        </div>
+        <div class="terminal-logs" id="logs">
+            <div>[SYS]: Local system analysis running...</div>
+            <div>[SYS]: Fetching real network credentials...</div>
+            <div id="user-net-info" style="color: #ffcc00;">[SYS]: Scanning IP...</div>
+            <div>--------------------------------------------------</div>
+            <div style="color: #58a6ff; font-weight: bold;">[ACTION REQUIRED]: შეიყვანეთ მსხვერპლის სახელი დასახაკად:</div>
+        </div>
+        <div class="input-wrapper">
+            <span>root@sys:~#</span>
+            <input type="text" id="targetInput" placeholder="ჩაწერე სახელი და დააჭირე Enter..." autofocus autocomplete="off">
+        </div>
+    </div>
+</div>
+
+<!-- ფაზა 2 -->
+<div id="chaos-screen" class="red-alert-bg">
+    <div class="top-banner">⚠️ SYSTEM BREACH DETECTED - CRITICAL SECURITY ALERT ⚠️</div>
+    
+    <div class="center-timer">
+        <h2 style="color: #ff0000; margin: 0 0 10px 0; font-size: 22px;">მონაცემები გაჟონილია!</h2>
+        <p style="margin: 5px 0; font-size: 14px; color: #aaa;">სისტემური ფაილების წაშლამდე დარჩა:</p>
+        <div id="countdown" style="font-size: 48px; color: #ff0000; font-weight: bold; font-family: monospace;">00:29</div>
+    </div>
+</div>
+
+<script>
+    let victimIP = "192.168.1.101";
+    let victimCity = "Tbilisi";
+    let victimISP = "Local Telecom";
+
+    // რეალური IP-ს და ლოკაციის წამოღება რეალიზმისთვის
+    fetch('https://ipapi.co/json/')
+        .then(res => res.json())
+        .then(data => {
+            victimIP = data.ip || victimIP;
+            victimCity = data.city || victimCity;
+            victimISP = data.org || victimISP;
+            document.getElementById('user-net-info').innerText = [SYS]: IP Found: ${victimIP} (${victimCity});
+        })
+        .catch(() => {
+            document.getElementById('user-net-info').innerText = [SYS]: Target IP Locked: ${victimIP};
+        });
+
+    const targetInput = document.getElementById('targetInput');
+    const setupScreen = document.getElementById('setup-screen');
+    const chaosScreen = document.getElementById('chaos-screen');
+
+    // განგაშის საშიში ხმა
+    function startAlarmSound() {
+        try {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+            
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+
+            let state = false;
+            setInterval(() => {
+                osc.frequency.setValueAtTime(state ? 900 : 400, audioCtx.currentTime);
+                state = !state;
+            }, 150);
+        } catch(e){}
+    }
+
+    // Enter-ზე დაჭერა
+    targetInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            const name = targetInput.value.trim();
+            if(!name) return;
+
+            setupScreen.style.display = 'none';
+            chaosScreen.style.display = 'block';
+
+            startAlarmSound();
+            startTimer();
+
+            // Fullscreen
+            if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen().catch(()=>{});
+            }
+
+            // ფანჯრების გენერაცია
+            let count = 0;
+            const interval = setInterval(() => {
+                spawnAlertCard(name);
+                count++;
+                if (count > 50) clearInterval(interval);
+            }, 120);
+        }
+    });
+
+    // ტაიმერი 30 წამიდან
+    function startTimer() {
+        let sec = 29;
+        const timerEl = document.getElementById('countdown');
+        setInterval(() => {
+            if(sec >= 0) {
+                timerEl.innerText = 00:${sec < 10 ? '0' : ''}${sec};
+                sec--;
+            }
+        }, 1000);
+    }
+
+    // ფანჯრების შექმნა
+    function spawnAlertCard(targetName) {
+        const card = document.createElement('div');
+        card.className = 'alert-card';
+
+        const maxX = window.innerWidth - 340;
+        const maxY = window.innerHeight - 200;
+        const x = Math.max(10, Math.random() * maxX);
+        const y = Math.max(50, Math.random() * maxY);
+
+        card.style.left = x + 'px';
+        card.style.top = y + 'px';
+
+        card.innerHTML = `
+            <h3><span>CRITICAL ERROR #0x800</span> <span>[LOCKED]</span></h3>
+            <div class="info-line">მსხვერპლი: <span class="highlight">${targetName}</span></div>
+            <div class="info-line">IP მისამართი: <span class="highlight">${victimIP}</span></div>
+            <div class="info-line">მდებარეობა: <span class="highlight">${victimCity}</span></div>
+            <div class="info-line">პროვაიდერი: <span class="highlight">${victimISP}</span></div>
+            <hr style="border:0; border-top:1px solid #ff0000; margin:8px 0;">
+            <div style="font-size: 11px; color: #ffaaaa; line-height: 1.3;">
+                საბანკო მონაცემები, პირადი ფოტოები, ემაილი და პაროლები გადაეცემა პიროვნებას:
+            </div>
+            <div class="target-badge">GIORGI</div>
+        `;
+
+        chaosScreen.appendChild(card);
+    }
+</script>
+</body>
+</html>
+შედგენა
+მისწერეთ Giorgi Oragvelidze's
